@@ -1,0 +1,27 @@
+name: Encerrar site temporário
+on:
+  schedule:
+    - cron: '23 4 25 12 *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  encerrar:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - name: Conferir a data do evento
+        id: data
+        run: echo "ano=$(date -u +%Y)" >> "$GITHUB_OUTPUT"
+      - name: Preparar aviso de encerramento
+        if: steps.data.outputs.ano == '2026'
+        run: |
+          mkdir aviso
+          echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site encerrado</title><body style="background:#0c2549;color:white;text-align:center;padding:15vh 5%"><h1>Este site temporário foi encerrado.</h1></body></html>' > aviso/index.html
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.data.outputs.ano == '2026'
+        with:
+          path: aviso
+      - uses: actions/deploy-pages@v4
+        if: steps.data.outputs.ano == '2026'
